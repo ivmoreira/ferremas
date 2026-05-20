@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FERREMAS — Ferretería Online</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">FERRE<span>MAS</span></a>
+  <ul class="navbar-links">
+    <li><a href="index.html" class="activo">Inicio</a></li>
+    <li><a href="pages/productos.html">Productos</a></li>
+    <li><a href="pages/contacto.html">Contacto</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <button class="btn-carrito" onclick="abrirCarrito()">
+      🛒 Carrito
+      <span class="carrito-badge" style="display:none">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-contenido">
+    <span class="hero-tag">🔧 La ferretería de los profesionales</span>
+    <h1>Herramientas para<br>construir <span>el futuro</span></h1>
+    <p>Más de 2.000 productos de las mejores marcas. Atendemos tanto a profesionales como al público en general.</p>
+    <div class="hero-btns">
+      <a href="pages/productos.html" class="btn-primario">Ver todos los productos →</a>
+      <a href="pages/contacto.html" class="btn-secundario">Hablar con un vendedor</a>
+    </div>
+  </div>
+</section>
+
+<!-- BANNER DIVISAS -->
+<div class="banner-divisas" id="banner-divisas">
+  <span class="loading"><span class="spinner"></span> Cargando tipos de cambio...</span>
+</div>
+
+<!-- SECCIÓN: PROMOCIONES -->
+<div class="seccion">
+  <div class="seccion-header">
+    <h2 class="seccion-titulo">🔥 En <span>Promoción</span></h2>
+    <a href="pages/productos.html?filtro=promocion" class="ver-todos">Ver todas →</a>
+  </div>
+  <div id="grid-promociones" class="grid-productos">
+    <div class="loading"><span class="spinner"></span> Cargando productos...</div>
+  </div>
+</div>
+
+<!-- SECCIÓN: NOVEDADES -->
+<div class="seccion" style="background: white; max-width:100%; padding: 64px 0;">
+  <div class="seccion" style="padding-top:0; padding-bottom:0;">
+    <div class="seccion-header">
+      <h2 class="seccion-titulo">⭐ Lanzamientos <span>Recientes</span></h2>
+      <a href="pages/productos.html?filtro=novedad" class="ver-todos">Ver todos →</a>
+    </div>
+    <div id="grid-novedades" class="grid-productos">
+      <div class="loading"><span class="spinner"></span> Cargando productos...</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN: CATEGORÍAS -->
+<div class="seccion">
+  <div class="seccion-header">
+    <h2 class="seccion-titulo">Comprar por <span>Categoría</span></h2>
+  </div>
+  <div id="grid-categorias" class="grid-categorias">
+    <div class="loading"><span class="spinner"></span> Cargando categorías...</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>© 2025 <span>FERREMAS</span> · Todos los derechos reservados · Evaluación Semestral</p>
+</footer>
+
+<!-- PANEL CARRITO -->
+<div class="overlay" id="overlay-carrito">
+  <div class="panel-carrito">
+    <div class="carrito-header">
+      <div class="carrito-titulo">Tu Carrito</div>
+      <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
+    </div>
+
+    <div id="carrito-items"></div>
+
+    <div class="carrito-total">
+      <div class="total-row">
+        <span>Total</span>
+        <span class="total-clp" id="carrito-total-clp">$0</span>
+      </div>
+
+      <div class="selector-moneda">
+        <span style="font-size:12px; color:var(--texto-suave); align-self:center">Ver en:</span>
+        <button class="btn-moneda activo" data-moneda="CLP" onclick="seleccionarMoneda('CLP')">CLP</button>
+        <button class="btn-moneda" data-moneda="USD" onclick="seleccionarMoneda('USD')">USD</button>
+        <button class="btn-moneda" data-moneda="EUR" onclick="seleccionarMoneda('EUR')">EUR</button>
+        <button class="btn-moneda" data-moneda="GBP" onclick="seleccionarMoneda('GBP')">GBP</button>
+      </div>
+      <div class="total-convertido" id="total-convertido"></div>
+
+      <a href="pages/pago.html" class="btn-primario" style="width:100%; justify-content:center; text-decoration:none">
+        Pagar con WebPay →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+async function cargarInicio() {
+  // Promociones
+  const promos = await apiFetch('/productos/promociones');
+  const gridPromos = document.getElementById('grid-promociones');
+  if (promos && promos.length > 0) {
+    gridPromos.innerHTML = promos.slice(0, 4).map(crearCardProducto).join('');
+  } else {
+    gridPromos.innerHTML = '<p style="color:var(--texto-suave)">No hay promociones disponibles.</p>';
+  }
+
+  // Novedades
+  const novedades = await apiFetch('/productos/novedades');
+  const gridNov = document.getElementById('grid-novedades');
+  if (novedades && novedades.length > 0) {
+    gridNov.innerHTML = novedades.slice(0, 4).map(crearCardProducto).join('');
+  } else {
+    gridNov.innerHTML = '<p style="color:var(--texto-suave)">No hay novedades disponibles.</p>';
+  }
+
+  // Categorías
+  const categorias = await apiFetch('/productos/categorias');
+  const gridCats = document.getElementById('grid-categorias');
+  if (categorias) {
+    gridCats.innerHTML = Object.entries(categorias).map(([cat, subs]) => `
+      <div class="card-categoria" onclick="verCategoria('${cat}')">
+        <span class="cat-icono">${icono(cat)}</span>
+        <div class="cat-nombre">${cat}</div>
+        <div class="cat-cantidad">${subs.length} subcategorías</div>
+      </div>
+    `).join('');
+  }
+}
+
+cargarInicio();
+</script>
+</body>
+</html>

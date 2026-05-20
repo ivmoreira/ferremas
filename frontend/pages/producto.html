@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producto — FERREMAS</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .detalle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    @media(max-width:768px) {
+      .detalle-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .detalle-imagen {
+      background: linear-gradient(135deg, #f0ede8, #e8e4de);
+      border-radius: 8px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px;
+      position: relative;
+    }
+
+    .detalle-badges {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .detalle-marca {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--texto-suave);
+      margin-bottom: 8px;
+    }
+
+    .detalle-nombre {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .detalle-descripcion {
+      color: var(--texto-suave);
+      font-size: 16px;
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+
+    .detalle-precio-bloque {
+      background: var(--negro);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .detalle-precio-label {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .detalle-precio {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--naranja);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .detalle-fecha-precio {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .conversion-bloque {
+      background: #f8f6f2;
+      border: 1px solid #e8e4de;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .conversion-titulo {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--texto-suave);
+      margin-bottom: 12px;
+    }
+
+    .conversion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .conversion-item {
+      text-align: center;
+      padding: 8px;
+      background: white;
+      border-radius: 4px;
+      border: 1px solid #eee;
+    }
+
+    .conversion-moneda {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--texto-suave);
+      text-transform: uppercase;
+    }
+
+    .conversion-valor {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--negro);
+    }
+
+    .detalle-info-tabla {
+      border: 1px solid #e8e4de;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .info-fila {
+      display: flex;
+      border-bottom: 1px solid #e8e4de;
+    }
+
+    .info-fila:last-child {
+      border-bottom: none;
+    }
+
+    .info-key {
+      background: #f8f6f2;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      width: 140px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--texto-suave);
+    }
+
+    .info-val {
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+
+    .stock-ok {
+      color: #2a9d5a;
+      font-weight: 700;
+    }
+
+    .stock-bajo {
+      color: #e8530a;
+      font-weight: 700;
+    }
+
+    .cantidad-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .input-cantidad {
+      width: 64px;
+      text-align: center;
+      border: 2px solid #ddd;
+      padding: 10px;
+      border-radius: var(--radio);
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Barlow Condensed', sans-serif;
+    }
+
+    .btn-cant-grande {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: var(--radio);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transicion);
+    }
+
+    .btn-cant-grande:hover {
+      border-color: var(--naranja);
+      color: var(--naranja);
+    }
+
+    .volver-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--texto-suave);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 32px;
+      transition: var(--transicion);
+    }
+
+    .volver-link:hover {
+      color: var(--naranja);
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-logo">FERRE<span>MAS</span></a>
+    <ul class="navbar-links">
+      <li><a href="../index.html">Inicio</a></li>
+      <li><a href="productos.html">Productos</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn-carrito" onclick="abrirCarrito()">
+        🛒 Carrito <span class="carrito-badge" style="display:none">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="seccion">
+    <a href="productos.html" class="volver-link">← Volver a productos</a>
+
+    <div id="contenido-producto">
+      <div class="loading"><span class="spinner"></span> Cargando producto...</div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 <span>FERREMAS</span> · Todos los derechos reservados</p>
+  </footer>
+
+  <!-- PANEL CARRITO -->
+  <div class="overlay" id="overlay-carrito">
+    <div class="panel-carrito">
+      <div class="carrito-header">
+        <div class="carrito-titulo">Tu Carrito</div>
+        <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
+      </div>
+      <div id="carrito-items"></div>
+      <div class="carrito-total">
+        <div class="total-row">
+          <span>Total</span>
+          <span class="total-clp" id="carrito-total-clp">$0</span>
+        </div>
+        <div class="selector-moneda">
+          <span style="font-size:12px;color:var(--texto-suave);align-self:center">Ver en:</span>
+          <button class="btn-moneda activo" data-moneda="CLP" onclick="seleccionarMoneda('CLP')">CLP</button>
+          <button class="btn-moneda" data-moneda="USD" onclick="seleccionarMoneda('USD')">USD</button>
+          <button class="btn-moneda" data-moneda="EUR" onclick="seleccionarMoneda('EUR')">EUR</button>
+          <button class="btn-moneda" data-moneda="GBP" onclick="seleccionarMoneda('GBP')">GBP</button>
+        </div>
+        <div class="total-convertido" id="total-convertido"></div>
+        <button <a href="pages/pago.html" class="btn-primario"
+          style="width:100%; justify-content:center; text-decoration:none">
+          Pagar con WebPay →
+          </a>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script>
+    let productoActual = null;
+    let cantidadSeleccionada = 1;
+
+    async function cargarProducto() {
+      const params = new URLSearchParams(window.location.search);
+      const codigo = params.get('codigo');
+      if (!codigo) { window.location.href = 'productos.html'; return; }
+
+      const p = await apiFetch(`/productos/${codigo}`);
+      if (!p) {
+        document.getElementById('contenido-producto').innerHTML =
+          '<p style="color:red">Producto no encontrado.</p>';
+        return;
+      }
+
+      productoActual = p;
+      document.title = `${p.nombre} — FERREMAS`;
+      renderizarProducto(p);
+    }
+
+    async function renderizarProducto(p) {
+      const precio = precioProducto(p);
+      const fechaPrecio = p.precio?.[0]?.fecha
+        ? new Date(p.precio[0].fecha).toLocaleDateString('es-CL')
+        : 'Hoy';
+
+      const stockClase = p.stock > 10 ? 'stock-ok' : 'stock-bajo';
+      const stockTexto = p.stock > 10 ? `✓ ${p.stock} en stock` : p.stock > 0 ? `⚠ Solo ${p.stock} disponibles` : '✗ Sin stock';
+
+      // Calcular conversiones
+      await cargarDivisas();
+      const conversiones = ['USD', 'EUR', 'GBP'].map(m => {
+        const val = estado.divisas[m];
+        if (!val) return '';
+        const conv = (precio / val).toFixed(2);
+        const sim = { USD: 'US$', EUR: '€', GBP: '£' };
+        return `
+        <div class="conversion-item">
+          <div class="conversion-moneda">${m}</div>
+          <div class="conversion-valor">${sim[m]}${conv}</div>
+        </div>`;
+      }).join('');
+
+      const badges = [
+        p.en_promocion ? '<span class="badge badge-promo">EN OFERTA</span>' : '',
+        p.es_novedad ? '<span class="badge badge-nuevo">NOVEDAD</span>' : '',
+      ].join('');
+
+      document.getElementById('contenido-producto').innerHTML = `
+      <div class="detalle-grid">
+        <!-- Imagen -->
+        <div>
+          <div class="detalle-imagen">
+            <span>${icono(p.subcategoria)}</span>
+            ${badges ? `<div class="card-badges" style="top:16px;left:16px">${badges}</div>` : ''}
+          </div>
+        </div>
+
+        <!-- Info -->
+        <div>
+          <div class="detalle-marca">${p.marca}</div>
+          <h1 class="detalle-nombre">${p.nombre}</h1>
+          <p class="detalle-descripcion">${p.descripcion || 'Sin descripción disponible.'}</p>
+
+          <!-- Precio -->
+          <div class="detalle-precio-bloque">
+            <div class="detalle-precio-label">Precio</div>
+            <div class="detalle-precio">${formatCLP(precio)}</div>
+            <div class="detalle-fecha-precio">Vigente desde: ${fechaPrecio}</div>
+          </div>
+
+          <!-- Conversión -->
+          <div class="conversion-bloque">
+            <div class="conversion-titulo">Precio en otras monedas</div>
+            <div class="conversion-grid">${conversiones || '<p style="color:#999;font-size:13px">Cargando...</p>'}</div>
+          </div>
+
+          <!-- Tabla info -->
+          <div class="detalle-info-tabla">
+            <div class="info-fila">
+              <div class="info-key">Código</div>
+              <div class="info-val"><code>${p.codigo}</code></div>
+            </div>
+            <div class="info-fila">
+              <div class="info-key">Categoría</div>
+              <div class="info-val">${p.categoria} › ${p.subcategoria}</div>
+            </div>
+            <div class="info-fila">
+              <div class="info-key">Stock</div>
+              <div class="info-val"><span class="${stockClase}">${stockTexto}</span></div>
+            </div>
+          </div>
+
+          <!-- Cantidad y agregar -->
+          ${p.stock > 0 ? `
+          <div class="cantidad-selector">
+            <button class="btn-cant-grande" onclick="cambiarCantidadDetalle(-1)">−</button>
+            <input type="number" id="input-cantidad" class="input-cantidad" value="1" min="1" max="${p.stock}"
+              onchange="cantidadSeleccionada = Math.min(Math.max(1, parseInt(this.value)||1), ${p.stock}); this.value = cantidadSeleccionada">
+            <button class="btn-cant-grande" onclick="cambiarCantidadDetalle(1)">+</button>
+            <span style="font-size:13px; color:var(--texto-suave)">unidades</span>
+          </div>
+          <button class="btn-primario" style="width:100%; justify-content:center; font-size:20px; padding:16px"
+            onclick="agregarDesdeDetalle()">
+            🛒 Agregar al carrito
+          </button>
+          ` : `
+          <button class="btn-primario" style="width:100%; justify-content:center; opacity:0.4; cursor:not-allowed" disabled>
+            Sin stock disponible
+          </button>
+          <a href="contacto.html" class="btn-secundario" style="display:block; text-align:center; margin-top:12px; color:var(--negro)">
+            Consultar disponibilidad →
+          </a>
+          `}
+        </div>
+      </div>
+    `;
+    }
+
+    function cambiarCantidadDetalle(delta) {
+      const input = document.getElementById('input-cantidad');
+      cantidadSeleccionada = Math.min(
+        Math.max(1, cantidadSeleccionada + delta),
+        productoActual?.stock || 1
+      );
+      if (input) input.value = cantidadSeleccionada;
+    }
+
+    function agregarDesdeDetalle() {
+      if (!productoActual) return;
+      for (let i = 0; i < cantidadSeleccionada; i++) {
+        agregarAlCarrito(productoActual);
+      }
+      // Solo mostrar un toast aunque sean varias unidades
+      if (cantidadSeleccionada > 1) {
+        mostrarToast(`✓ ${cantidadSeleccionada}x ${productoActual.nombre} agregados`);
+      }
+    }
+
+    cargarProducto();
+  </script>
+</body>
+
+</html>

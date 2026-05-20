@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmación de Pago — FERREMAS</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .confirmacion-card {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #e8e4de;
+      border-radius: 12px;
+      padding: 48px;
+      text-align: center;
+    }
+
+    .estado-icono { font-size: 72px; margin-bottom: 20px; }
+
+    .estado-titulo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .estado-aprobado { color: #15803d; }
+    .estado-rechazado { color: #dc2626; }
+    .estado-abandonado { color: #d97706; }
+
+    .estado-descripcion {
+      color: var(--texto-suave);
+      font-size: 16px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .detalle-pago {
+      background: #f8f6f2;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .detalle-fila {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e8e4de;
+      font-size: 14px;
+    }
+
+    .detalle-fila:last-child { border-bottom: none; }
+    .detalle-fila strong { font-weight: 700; }
+    .detalle-fila span { color: var(--texto-suave); }
+
+    .detalle-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .detalle-total-valor { color: var(--naranja); }
+
+    .acciones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .loading-confirmacion {
+      text-align: center;
+      padding: 80px 20px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="navbar-logo">FERRE<span>MAS</span></a>
+  <ul class="navbar-links">
+    <li><a href="../index.html">Inicio</a></li>
+    <li><a href="productos.html">Productos</a></li>
+    <li><a href="contacto.html">Contacto</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <button class="btn-carrito" onclick="abrirCarrito()">
+      🛒 Carrito <span class="carrito-badge" style="display:none">0</span>
+    </button>
+  </div>
+</nav>
+
+<div class="seccion">
+  <div id="contenido-confirmacion">
+    <div class="loading-confirmacion">
+      <div class="loading"><span class="spinner"></span> Confirmando pago con WebPay...</div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>© 2025 <span>FERREMAS</span> · Todos los derechos reservados</p>
+</footer>
+
+<div class="overlay" id="overlay-carrito">
+  <div class="panel-carrito">
+    <div class="carrito-header">
+      <div class="carrito-titulo">Tu Carrito</div>
+      <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
+    </div>
+    <div id="carrito-items"></div>
+    <div class="carrito-total">
+      <div class="total-row"><span>Total</span><span class="total-clp" id="carrito-total-clp">$0</span></div>
+      <div class="selector-moneda">
+        <span style="font-size:12px;color:var(--texto-suave);align-self:center">Ver en:</span>
+        <button class="btn-moneda activo" data-moneda="CLP" onclick="seleccionarMoneda('CLP')">CLP</button>
+        <button class="btn-moneda" data-moneda="USD" onclick="seleccionarMoneda('USD')">USD</button>
+        <button class="btn-moneda" data-moneda="EUR" onclick="seleccionarMoneda('EUR')">EUR</button>
+        <button class="btn-moneda" data-moneda="GBP" onclick="seleccionarMoneda('GBP')">GBP</button>
+      </div>
+      <div class="total-convertido" id="total-convertido"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+  async function procesarConfirmacion() {
+    const params = new URLSearchParams(window.location.search);
+    const token_ws = params.get('token_ws');
+    const TBK_TOKEN = params.get('TBK_TOKEN');
+    const TBK_ORDEN = params.get('TBK_ORDEN_COMPRA');
+
+    // Construir URL de confirmación hacia la API
+    let url = `${API}/pagos/confirmar?`;
+    if (token_ws) url += `token_ws=${token_ws}`;
+    else if (TBK_TOKEN) url += `TBK_TOKEN=${TBK_TOKEN}&TBK_ORDEN_COMPRA=${TBK_ORDEN}`;
+    else {
+      // Si no hay token (acceso directo a la página)
+      renderizarEstado('info', '🧭', 'Página de confirmación',
+        'Esta página recibe el resultado del pago desde WebPay. Accede desde el carrito para realizar una compra.');
+      return;
+    }
+
+    try {
+      const resp = await fetch(url);
+      const data = await resp.json();
+      const orden = JSON.parse(localStorage.getItem('ferremas_orden') || '{}');
+
+      if (data.estado === 'aprobado') {
+        // Limpiar carrito
+        estado.carrito = [];
+        guardarCarrito();
+        localStorage.removeItem('ferremas_orden');
+
+        renderizarAprobado(data, orden);
+      } else if (data.estado === 'rechazado') {
+        renderizarRechazado(data);
+      } else {
+        renderizarAbandonado(data);
+      }
+    } catch (e) {
+      renderizarEstado('rechazado', '⚠️', 'Error de conexión',
+        'No se pudo verificar el estado del pago. Contacta a soporte si se realizó un cobro.');
+    }
+  }
+
+  function renderizarAprobado(data, orden) {
+    const items = orden.items || [];
+    const itemsHTML = items.map(i => `
+      <div class="detalle-fila">
+        <strong>${i.nombre} x${i.cantidad}</strong>
+        <span>${formatCLP((i.precio?.[0]?.valor || 0) * i.cantidad)}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('contenido-confirmacion').innerHTML = `
+      <div class="confirmacion-card">
+        <div class="estado-icono">✅</div>
+        <div class="estado-titulo estado-aprobado">¡Pago Aprobado!</div>
+        <p class="estado-descripcion">
+          Tu compra fue procesada con éxito. Recibirás un correo con los detalles de tu pedido.
+        </p>
+
+        <div class="detalle-pago">
+          ${itemsHTML}
+          <div class="detalle-fila">
+            <strong>N° Orden</strong><span>${data.orden || orden.buy_order || '-'}</span>
+          </div>
+          <div class="detalle-fila">
+            <strong>Autorización</strong><span>${data.codigo_autorizacion || '-'}</span>
+          </div>
+          <div class="detalle-fila">
+            <strong>Tipo de pago</strong><span>${data.tipo_pago || '-'}</span>
+          </div>
+          ${data.ultimos_4_digitos ? `
+          <div class="detalle-fila">
+            <strong>Tarjeta</strong><span>**** **** **** ${data.ultimos_4_digitos}</span>
+          </div>` : ''}
+          <div class="detalle-total">
+            <span>Total pagado</span>
+            <span class="detalle-total-valor">${formatCLP(data.monto || orden.total || 0)}</span>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <a href="../index.html" class="btn-primario">Seguir comprando →</a>
+          <a href="contacto.html" class="btn-secundario" style="color:var(--negro)">Contactar soporte</a>
+        </div>
+      </div>`;
+  }
+
+  function renderizarRechazado(data) {
+    document.getElementById('contenido-confirmacion').innerHTML = `
+      <div class="confirmacion-card">
+        <div class="estado-icono">❌</div>
+        <div class="estado-titulo estado-rechazado">Pago Rechazado</div>
+        <p class="estado-descripcion">
+          Tu banco rechazó el pago. No se realizó ningún cargo.<br>
+          Verifica tus datos e intenta nuevamente.
+        </p>
+        <div class="acciones">
+          <a href="pago.html" class="btn-primario">Intentar de nuevo →</a>
+          <a href="contacto.html" class="btn-secundario" style="color:var(--negro)">Contactar soporte</a>
+        </div>
+      </div>`;
+  }
+
+  function renderizarAbandonado(data) {
+    document.getElementById('contenido-confirmacion').innerHTML = `
+      <div class="confirmacion-card">
+        <div class="estado-icono">↩️</div>
+        <div class="estado-titulo estado-abandonado">Pago Cancelado</div>
+        <p class="estado-descripcion">
+          Cancelaste el proceso de pago. Tu carrito sigue guardado.
+        </p>
+        <div class="acciones">
+          <a href="pago.html" class="btn-primario">Volver al pago →</a>
+          <a href="../index.html" class="btn-secundario" style="color:var(--negro)">Seguir comprando</a>
+        </div>
+      </div>`;
+  }
+
+  function renderizarEstado(tipo, emoji, titulo, desc) {
+    document.getElementById('contenido-confirmacion').innerHTML = `
+      <div class="confirmacion-card">
+        <div class="estado-icono">${emoji}</div>
+        <div class="estado-titulo">${titulo}</div>
+        <p class="estado-descripcion">${desc}</p>
+        <div class="acciones">
+          <a href="../index.html" class="btn-primario">Ir al inicio →</a>
+        </div>
+      </div>`;
+  }
+
+  procesarConfirmacion();
+</script>
+</body>
+</html>

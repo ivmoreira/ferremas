@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productos — FERREMAS</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-logo">FERRE<span>MAS</span></a>
+    <ul class="navbar-links">
+      <li><a href="../index.html">Inicio</a></li>
+      <li><a href="productos.html" class="activo">Productos</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn-carrito" onclick="abrirCarrito()">
+        🛒 Carrito <span class="carrito-badge" style="display:none">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="seccion">
+    <div class="seccion-header">
+      <h2 class="seccion-titulo" id="titulo-pagina">Todos los <span>Productos</span></h2>
+    </div>
+
+    <!-- Filtros de categoría -->
+    <div class="barra-filtros" id="barra-filtros">
+      <button class="filtro-btn activo" onclick="filtrarPor('todos')">Todos</button>
+      <button class="filtro-btn activo-naranja" onclick="filtrarPor('promocion')">🔥 Promociones</button>
+      <button class="filtro-btn activo-naranja" onclick="filtrarPor('novedad')">⭐ Novedades</button>
+    </div>
+
+    <!-- Filtros de subcategoría -->
+    <div class="barra-filtros" id="barra-subcategorias" style="margin-bottom:32px"></div>
+
+    <div id="grid-productos" class="grid-productos">
+      <div class="loading"><span class="spinner"></span> Cargando productos...</div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 <span>FERREMAS</span> · Todos los derechos reservados</p>
+  </footer>
+
+  <!-- PANEL CARRITO -->
+  <div class="overlay" id="overlay-carrito">
+    <div class="panel-carrito">
+      <div class="carrito-header">
+        <div class="carrito-titulo">Tu Carrito</div>
+        <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
+      </div>
+      <div id="carrito-items"></div>
+      <div class="carrito-total">
+        <div class="total-row">
+          <span>Total</span>
+          <span class="total-clp" id="carrito-total-clp">$0</span>
+        </div>
+        <div class="selector-moneda">
+          <span style="font-size:12px;color:var(--texto-suave);align-self:center">Ver en:</span>
+          <button class="btn-moneda activo" data-moneda="CLP" onclick="seleccionarMoneda('CLP')">CLP</button>
+          <button class="btn-moneda" data-moneda="USD" onclick="seleccionarMoneda('USD')">USD</button>
+          <button class="btn-moneda" data-moneda="EUR" onclick="seleccionarMoneda('EUR')">EUR</button>
+          <button class="btn-moneda" data-moneda="GBP" onclick="seleccionarMoneda('GBP')">GBP</button>
+        </div>
+        <div class="total-convertido" id="total-convertido"></div>
+        <button <a href="pages/pago.html" class="btn-primario"
+          style="width:100%; justify-content:center; text-decoration:none">
+          Pagar con WebPay →
+          </a>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Leer parámetros de URL
+    const params = new URLSearchParams(window.location.search);
+    const categoriaParam = params.get('categoria');
+    const filtroParam = params.get('filtro');
+
+    let todosLosProductos = [];
+    let filtroActivo = 'todos';
+    let categoriaActiva = categoriaParam || null;
+    let subcategoriaActiva = null;
+
+    async function iniciar() {
+      // Cargar todos los productos
+      todosLosProductos = await apiFetch('/productos?limit=200') || [];
+
+      // Construir filtros de categoría dinámica
+      const categorias = await apiFetch('/productos/categorias') || {};
+      const barraFiltros = document.getElementById('barra-filtros');
+
+      // Botones de categoría
+      Object.keys(categorias).forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'filtro-btn' + (cat === categoriaActiva ? ' activo' : '');
+        btn.textContent = icono(cat) + ' ' + cat;
+        btn.onclick = () => seleccionarCategoria(cat, categorias[cat], btn);
+        barraFiltros.appendChild(btn);
+      });
+
+      // Si venimos con categoría en URL
+      if (categoriaActiva) {
+        document.getElementById('titulo-pagina').innerHTML =
+          `${icono(categoriaActiva)} <span>${categoriaActiva}</span>`;
+        renderizarSubcategorias(categorias[categoriaActiva] || []);
+      }
+
+      // Si venimos con filtro en URL (promocion/novedad)
+      if (filtroParam) filtrarPor(filtroParam);
+      else renderizarProductos();
+    }
+
+    function seleccionarCategoria(cat, subs, btnEl) {
+      categoriaActiva = cat;
+      subcategoriaActiva = null;
+      filtroActivo = 'todos';
+
+      document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+      btnEl.classList.add('activo');
+
+      document.getElementById('titulo-pagina').innerHTML =
+        `${icono(cat)} <span>${cat}</span>`;
+
+      renderizarSubcategorias(subs);
+      renderizarProductos();
+    }
+
+    function renderizarSubcategorias(subs) {
+      const barra = document.getElementById('barra-subcategorias');
+      if (!subs || subs.length === 0) { barra.innerHTML = ''; return; }
+      barra.innerHTML = `
+      <button class="filtro-btn activo" onclick="seleccionarSubcat(null, this)">Todas</button>
+      ${subs.map(s => `<button class="filtro-btn" onclick="seleccionarSubcat('${s}', this)">${icono(s)} ${s}</button>`).join('')}
+    `;
+    }
+
+    function seleccionarSubcat(sub, btnEl) {
+      subcategoriaActiva = sub;
+      document.querySelectorAll('#barra-subcategorias .filtro-btn').forEach(b => b.classList.remove('activo'));
+      btnEl.classList.add('activo');
+      renderizarProductos();
+    }
+
+    function filtrarPor(tipo) {
+      filtroActivo = tipo;
+      categoriaActiva = null;
+      subcategoriaActiva = null;
+      document.querySelectorAll('#barra-filtros .filtro-btn').forEach(b => b.classList.remove('activo'));
+
+      const titulos = {
+        'todos': 'Todos los <span>Productos</span>',
+        'promocion': '🔥 En <span>Promoción</span>',
+        'novedad': '⭐ <span>Novedades</span>'
+      };
+      document.getElementById('titulo-pagina').innerHTML = titulos[tipo] || titulos['todos'];
+      document.getElementById('barra-subcategorias').innerHTML = '';
+      renderizarProductos();
+    }
+
+    function renderizarProductos() {
+      let productos = [...todosLosProductos];
+
+      if (filtroActivo === 'promocion') productos = productos.filter(p => p.en_promocion);
+      else if (filtroActivo === 'novedad') productos = productos.filter(p => p.es_novedad);
+
+      if (categoriaActiva) productos = productos.filter(p => p.categoria === categoriaActiva);
+      if (subcategoriaActiva) productos = productos.filter(p => p.subcategoria === subcategoriaActiva);
+
+      const grid = document.getElementById('grid-productos');
+      if (productos.length === 0) {
+        grid.innerHTML = `
+        <div style="grid-column:1/-1; text-align:center; padding:60px; color:var(--texto-suave)">
+          <div style="font-size:48px; margin-bottom:12px">🔍</div>
+          <p>No se encontraron productos con este filtro.</p>
+        </div>`;
+      } else {
+        grid.innerHTML = productos.map(crearCardProducto).join('');
+      }
+    }
+
+    iniciar();
+  </script>
+</body>
+
+</html>
