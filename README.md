@@ -94,4 +94,4 @@ uvicorn main:app --reload
 Importar la colección desde `docs/FERREMAS_Postman.json`
 
 ## Autores
-- [Tu nombre] - Evaluación Sumativa 2
+- Iván Moreira - Evaluación Sumativa 2
