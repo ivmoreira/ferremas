@@ -1,0 +1,372 @@
+{
+	"info": {
+		"name": "FERREMAS API",
+		"description": "Colección completa de endpoints para la API REST de FERREMAS.\n\nIncluye:\n- Productos (CRUD, stock, precio)\n- Categorías\n- Divisas (Banco Central de Chile)\n- Contacto\n- Pagos WebPay\n\nURL Base: http://localhost:8000/api/v1",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api/v1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "🔧 Productos",
+			"item": [
+				{
+					"name": "Listar todos los productos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos",
+							"host": ["{{base_url}}"],
+							"path": ["productos"]
+						},
+						"description": "Retorna todos los productos disponibles en FERREMAS."
+					}
+				},
+				{
+					"name": "Filtrar por categoría",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos?categoria=Herramientas",
+							"host": ["{{base_url}}"],
+							"path": ["productos"],
+							"query": [
+								{"key": "categoria", "value": "Herramientas"},
+								{"key": "subcategoria", "value": "", "disabled": true},
+								{"key": "marca", "value": "", "disabled": true},
+								{"key": "limit", "value": "10", "disabled": true},
+								{"key": "skip", "value": "0", "disabled": true}
+							]
+						},
+						"description": "Filtra productos por categoría. Categorías disponibles:\n- Herramientas\n- Materiales de Construcción\n- Equipos de Seguridad\n- Accesorios Varios"
+					}
+				},
+				{
+					"name": "Filtrar promociones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos?en_promocion=true",
+							"host": ["{{base_url}}"],
+							"path": ["productos"],
+							"query": [
+								{"key": "en_promocion", "value": "true"}
+							]
+						},
+						"description": "Retorna solo los productos que están en promoción."
+					}
+				},
+				{
+					"name": "Listar novedades",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos/novedades",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "novedades"]
+						},
+						"description": "Retorna los productos marcados como novedad/lanzamiento reciente."
+					}
+				},
+				{
+					"name": "Listar promociones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos/promociones",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "promociones"]
+						},
+						"description": "Retorna los productos en promoción."
+					}
+				},
+				{
+					"name": "Listar categorías",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos/categorias",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "categorias"]
+						},
+						"description": "Retorna el árbol completo de categorías y subcategorías disponibles."
+					}
+				},
+				{
+					"name": "Obtener producto por código",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos/FER-009",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "FER-009"]
+						},
+						"description": "Retorna el detalle completo de un producto por su código.\n\nEjemplo de respuesta:\n```json\n{\n  \"codigo\": \"FER-009\",\n  \"marca\": \"Bosch\",\n  \"nombre\": \"Taladro Percutor 700W\",\n  \"precio\": [{\"fecha\": \"2025-05-13\", \"valor\": 89990}],\n  \"stock\": 15\n}\n```"
+					}
+				},
+				{
+					"name": "Crear producto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"FER-099\",\n  \"nombre\": \"Llave Inglesa 12 pulgadas\",\n  \"marca\": \"Stanley\",\n  \"categoria\": \"Herramientas\",\n  \"subcategoria\": \"Llaves\",\n  \"descripcion\": \"Llave inglesa ajustable de alta resistencia\",\n  \"precio\": 14990,\n  \"stock\": 25,\n  \"en_promocion\": false,\n  \"es_novedad\": true\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/productos",
+							"host": ["{{base_url}}"],
+							"path": ["productos"]
+						},
+						"description": "Crea un nuevo producto en el sistema. Uso interno para sucursales."
+					}
+				},
+				{
+					"name": "Actualizar stock",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"cantidad\": 10\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/productos/FER-009/stock",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "FER-009", "stock"]
+						},
+						"description": "Actualiza el stock de un producto. Usar cantidad positiva para agregar stock, negativa para descontar.\n\nEjemplo: {\"cantidad\": -5} descuenta 5 unidades del stock."
+					}
+				},
+				{
+					"name": "Actualizar precio",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos/FER-009/precio?nuevo_precio=79990",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "FER-009", "precio"],
+							"query": [
+								{"key": "nuevo_precio", "value": "79990"}
+							]
+						},
+						"description": "Actualiza el precio de un producto y registra la fecha del cambio."
+					}
+				},
+				{
+					"name": "Eliminar producto",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/productos/FER-099",
+							"host": ["{{base_url}}"],
+							"path": ["productos", "FER-099"]
+						},
+						"description": "Elimina un producto del sistema. Uso interno únicamente."
+					}
+				}
+			]
+		},
+		{
+			"name": "💱 Divisas",
+			"item": [
+				{
+					"name": "Listar monedas disponibles",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/divisas",
+							"host": ["{{base_url}}"],
+							"path": ["divisas"]
+						},
+						"description": "Retorna las monedas disponibles para conversión: USD, EUR, GBP."
+					}
+				},
+				{
+					"name": "Tipo de cambio USD",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/divisas/USD",
+							"host": ["{{base_url}}"],
+							"path": ["divisas", "USD"]
+						},
+						"description": "Obtiene el tipo de cambio actual del Dólar Americano desde el Banco Central de Chile."
+					}
+				},
+				{
+					"name": "Tipo de cambio EUR",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/divisas/EUR",
+							"host": ["{{base_url}}"],
+							"path": ["divisas", "EUR"]
+						},
+						"description": "Obtiene el tipo de cambio actual del Euro desde el Banco Central de Chile."
+					}
+				},
+				{
+					"name": "Tipo de cambio GBP",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/divisas/GBP",
+							"host": ["{{base_url}}"],
+							"path": ["divisas", "GBP"]
+						},
+						"description": "Obtiene el tipo de cambio actual de la Libra Esterlina desde el Banco Central de Chile."
+					}
+				},
+				{
+					"name": "Convertir monto a CLP",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/divisas/convertir/USD?monto=100",
+							"host": ["{{base_url}}"],
+							"path": ["divisas", "convertir", "USD"],
+							"query": [
+								{"key": "monto", "value": "100"}
+							]
+						},
+						"description": "Convierte un monto en moneda extranjera a pesos chilenos (CLP).\n\nEjemplo: 100 USD → CLP al tipo de cambio actual."
+					}
+				}
+			]
+		},
+		{
+			"name": "✉️ Contacto",
+			"item": [
+				{
+					"name": "Enviar mensaje de contacto",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@empresa.cl\",\n  \"telefono\": \"+56912345678\",\n  \"mensaje\": \"Hola, necesito cotización para 50 taladros Bosch para una obra.\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/contacto",
+							"host": ["{{base_url}}"],
+							"path": ["contacto"]
+						},
+						"description": "Envía un mensaje de contacto al equipo de ventas de FERREMAS."
+					}
+				},
+				{
+					"name": "Listar mensajes (admin)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/contacto",
+							"host": ["{{base_url}}"],
+							"path": ["contacto"]
+						},
+						"description": "Lista todos los mensajes de contacto recibidos. Uso interno del equipo de ventas."
+					}
+				}
+			]
+		},
+		{
+			"name": "💳 Pagos WebPay",
+			"item": [
+				{
+					"name": "Iniciar transacción",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"items\": [\n    {\n      \"codigo\": \"FER-009\",\n      \"nombre\": \"Taladro Percutor Bosch 700W\",\n      \"cantidad\": 1,\n      \"precio\": 89990\n    },\n    {\n      \"codigo\": \"FER-022\",\n      \"nombre\": \"Casco de Seguridad 3M\",\n      \"cantidad\": 2,\n      \"precio\": 8990\n    }\n  ],\n  \"return_url\": \"http://localhost:5500/pages/confirmacion.html\"\n}",
+							"options": {"raw": {"language": "json"}}
+						},
+						"url": {
+							"raw": "{{base_url}}/pagos/iniciar",
+							"host": ["{{base_url}}"],
+							"path": ["pagos", "iniciar"]
+						},
+						"description": "Inicia una transacción en WebPay Plus (Transbank).\n\nRetorna:\n- token: identificador único de la transacción\n- url: URL del portal de pago de Transbank\n- buy_order: número de orden generado\n- total: monto total en CLP\n\nEl cliente debe ser redirigido a: url?token_ws=token\n\n⚠️ Ambiente de pruebas (integración). Credenciales de test:\n- Tarjeta: 4051 8856 0044 6623\n- CVV: 123 | Exp: 12/25\n- RUT: 11.111.111-1 | Clave: 123"
+					}
+				},
+				{
+					"name": "Confirmar pago",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/pagos/confirmar?token_ws=TOKEN_AQUI",
+							"host": ["{{base_url}}"],
+							"path": ["pagos", "confirmar"],
+							"query": [
+								{"key": "token_ws", "value": "TOKEN_AQUI"}
+							]
+						},
+						"description": "Confirma una transacción WebPay. Transbank llama a este endpoint automáticamente después del pago.\n\nEstados posibles:\n- aprobado: pago exitoso\n- rechazado: pago rechazado por el banco\n- abandonado: el usuario canceló el pago"
+					}
+				}
+			]
+		},
+		{
+			"name": "🏥 Health Check",
+			"item": [
+				{
+					"name": "Estado del servidor",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8000/health",
+							"raw": "http://localhost:8000/health"
+						},
+						"description": "Verifica que el servidor esté activo y respondiendo."
+					}
+				},
+				{
+					"name": "Info de la API",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8000/",
+							"raw": "http://localhost:8000/"
+						},
+						"description": "Retorna información general de la API y lista de endpoints disponibles."
+					}
+				}
+			]
+		}
+	]
+}

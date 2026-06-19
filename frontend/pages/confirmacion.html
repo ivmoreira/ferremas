@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +17,10 @@
       text-align: center;
     }
 
-    .estado-icono { font-size: 72px; margin-bottom: 20px; }
+    .estado-icono {
+      font-size: 72px;
+      margin-bottom: 20px;
+    }
 
     .estado-titulo {
       font-family: 'Barlow Condensed', sans-serif;
@@ -25,9 +29,17 @@
       margin-bottom: 12px;
     }
 
-    .estado-aprobado { color: #15803d; }
-    .estado-rechazado { color: #dc2626; }
-    .estado-abandonado { color: #d97706; }
+    .estado-aprobado {
+      color: #15803d;
+    }
+
+    .estado-rechazado {
+      color: #dc2626;
+    }
+
+    .estado-abandonado {
+      color: #d97706;
+    }
 
     .estado-descripcion {
       color: var(--texto-suave);
@@ -52,9 +64,17 @@
       font-size: 14px;
     }
 
-    .detalle-fila:last-child { border-bottom: none; }
-    .detalle-fila strong { font-weight: 700; }
-    .detalle-fila span { color: var(--texto-suave); }
+    .detalle-fila:last-child {
+      border-bottom: none;
+    }
+
+    .detalle-fila strong {
+      font-weight: 700;
+    }
+
+    .detalle-fila span {
+      color: var(--texto-suave);
+    }
 
     .detalle-total {
       display: flex;
@@ -65,9 +85,16 @@
       font-weight: 800;
     }
 
-    .detalle-total-valor { color: var(--naranja); }
+    .detalle-total-valor {
+      color: var(--naranja);
+    }
 
-    .acciones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .acciones {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
 
     .loading-confirmacion {
       text-align: center;
@@ -75,107 +102,108 @@
     }
   </style>
 </head>
+
 <body>
 
-<nav class="navbar">
-  <a href="../index.html" class="navbar-logo">FERRE<span>MAS</span></a>
-  <ul class="navbar-links">
-    <li><a href="../index.html">Inicio</a></li>
-    <li><a href="productos.html">Productos</a></li>
-    <li><a href="contacto.html">Contacto</a></li>
-  </ul>
-  <div class="navbar-actions">
-    <button class="btn-carrito" onclick="abrirCarrito()">
-      🛒 Carrito <span class="carrito-badge" style="display:none">0</span>
-    </button>
-  </div>
-</nav>
-
-<div class="seccion">
-  <div id="contenido-confirmacion">
-    <div class="loading-confirmacion">
-      <div class="loading"><span class="spinner"></span> Confirmando pago con WebPay...</div>
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-logo">FERRE<span>MAS</span></a>
+    <ul class="navbar-links">
+      <li><a href="../index.html">Inicio</a></li>
+      <li><a href="productos.html">Productos</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <button class="btn-carrito" onclick="abrirCarrito()">
+        🛒 Carrito <span class="carrito-badge" style="display:none">0</span>
+      </button>
     </div>
-  </div>
-</div>
+  </nav>
 
-<footer class="footer">
-  <p>© 2025 <span>FERREMAS</span> · Todos los derechos reservados</p>
-</footer>
-
-<div class="overlay" id="overlay-carrito">
-  <div class="panel-carrito">
-    <div class="carrito-header">
-      <div class="carrito-titulo">Tu Carrito</div>
-      <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
-    </div>
-    <div id="carrito-items"></div>
-    <div class="carrito-total">
-      <div class="total-row"><span>Total</span><span class="total-clp" id="carrito-total-clp">$0</span></div>
-      <div class="selector-moneda">
-        <span style="font-size:12px;color:var(--texto-suave);align-self:center">Ver en:</span>
-        <button class="btn-moneda activo" data-moneda="CLP" onclick="seleccionarMoneda('CLP')">CLP</button>
-        <button class="btn-moneda" data-moneda="USD" onclick="seleccionarMoneda('USD')">USD</button>
-        <button class="btn-moneda" data-moneda="EUR" onclick="seleccionarMoneda('EUR')">EUR</button>
-        <button class="btn-moneda" data-moneda="GBP" onclick="seleccionarMoneda('GBP')">GBP</button>
+  <div class="seccion">
+    <div id="contenido-confirmacion">
+      <div class="loading-confirmacion">
+        <div class="loading"><span class="spinner"></span> Confirmando pago con WebPay...</div>
       </div>
-      <div class="total-convertido" id="total-convertido"></div>
     </div>
   </div>
-</div>
 
-<script src="../js/main.js"></script>
-<script>
-  async function procesarConfirmacion() {
-    const params = new URLSearchParams(window.location.search);
-    const token_ws = params.get('token_ws');
-    const TBK_TOKEN = params.get('TBK_TOKEN');
-    const TBK_ORDEN = params.get('TBK_ORDEN_COMPRA');
+  <footer class="footer">
+    <p>© 2025 <span>FERREMAS</span> · Todos los derechos reservados</p>
+  </footer>
 
-    // Construir URL de confirmación hacia la API
-    let url = `${API}/pagos/confirmar?`;
-    if (token_ws) url += `token_ws=${token_ws}`;
-    else if (TBK_TOKEN) url += `TBK_TOKEN=${TBK_TOKEN}&TBK_ORDEN_COMPRA=${TBK_ORDEN}`;
-    else {
-      // Si no hay token (acceso directo a la página)
-      renderizarEstado('info', '🧭', 'Página de confirmación',
-        'Esta página recibe el resultado del pago desde WebPay. Accede desde el carrito para realizar una compra.');
-      return;
-    }
+  <div class="overlay" id="overlay-carrito">
+    <div class="panel-carrito">
+      <div class="carrito-header">
+        <div class="carrito-titulo">Tu Carrito</div>
+        <button class="btn-cerrar" onclick="cerrarCarrito()">✕</button>
+      </div>
+      <div id="carrito-items"></div>
+      <div class="carrito-total">
+        <div class="total-row"><span>Total</span><span class="total-clp" id="carrito-total-clp">$0</span></div>
+        <div class="selector-moneda">
+          <span style="font-size:12px;color:var(--texto-suave);align-self:center">Ver en:</span>
+          <button class="btn-moneda activo" data-moneda="CLP" onclick="seleccionarMoneda('CLP')">CLP</button>
+          <button class="btn-moneda" data-moneda="USD" onclick="seleccionarMoneda('USD')">USD</button>
+          <button class="btn-moneda" data-moneda="EUR" onclick="seleccionarMoneda('EUR')">EUR</button>
+          <button class="btn-moneda" data-moneda="GBP" onclick="seleccionarMoneda('GBP')">GBP</button>
+        </div>
+        <div class="total-convertido" id="total-convertido"></div>
+      </div>
+    </div>
+  </div>
 
-    try {
-      const resp = await fetch(url);
-      const data = await resp.json();
-      const orden = JSON.parse(localStorage.getItem('ferremas_orden') || '{}');
+  <script src="../js/main.js"></script>
+  <script>
+    async function procesarConfirmacion() {
+      const params = new URLSearchParams(window.location.search);
+      const token_ws = params.get('token_ws');
+      const TBK_TOKEN = params.get('TBK_TOKEN');
+      const TBK_ORDEN = params.get('TBK_ORDEN_COMPRA');
 
-      if (data.estado === 'aprobado') {
-        // Limpiar carrito
-        estado.carrito = [];
-        guardarCarrito();
-        localStorage.removeItem('ferremas_orden');
-
-        renderizarAprobado(data, orden);
-      } else if (data.estado === 'rechazado') {
-        renderizarRechazado(data);
-      } else {
-        renderizarAbandonado(data);
+      // Construir URL de confirmación hacia la API
+      let url = `${API}/pagos/confirmar?`;
+      if (token_ws) url += `token_ws=${token_ws}`;
+      else if (TBK_TOKEN) url += `TBK_TOKEN=${TBK_TOKEN}&TBK_ORDEN_COMPRA=${TBK_ORDEN}`;
+      else {
+        // Si no hay token (acceso directo a la página)
+        renderizarEstado('info', '🧭', 'Página de confirmación',
+          'Esta página recibe el resultado del pago desde WebPay. Accede desde el carrito para realizar una compra.');
+        return;
       }
-    } catch (e) {
-      renderizarEstado('rechazado', '⚠️', 'Error de conexión',
-        'No se pudo verificar el estado del pago. Contacta a soporte si se realizó un cobro.');
-    }
-  }
 
-  function renderizarAprobado(data, orden) {
-    const items = orden.items || [];
-    const itemsHTML = items.map(i => `
+      try {
+        const resp = await fetch(url);
+        const data = await resp.json();
+        const orden = JSON.parse(localStorage.getItem('ferremas_orden') || '{}');
+
+        if (data.estado === 'aprobado') {
+          // Limpiar carrito
+          estado.carrito = [];
+          guardarCarrito();
+          localStorage.removeItem('ferremas_orden');
+
+          renderizarAprobado(data, orden);
+        } else if (data.estado === 'rechazado') {
+          renderizarRechazado(data);
+        } else {
+          renderizarAbandonado(data);
+        }
+      } catch (e) {
+        renderizarEstado('rechazado', '⚠️', 'Error de conexión',
+          'No se pudo verificar el estado del pago. Contacta a soporte si se realizó un cobro.');
+      }
+    }
+
+    function renderizarAprobado(data, orden) {
+      const items = orden.items || [];
+      const itemsHTML = items.map(i => `
       <div class="detalle-fila">
         <strong>${i.nombre} x${i.cantidad}</strong>
         <span>${formatCLP((i.precio?.[0]?.valor || 0) * i.cantidad)}</span>
       </div>
     `).join('');
 
-    document.getElementById('contenido-confirmacion').innerHTML = `
+      document.getElementById('contenido-confirmacion').innerHTML = `
       <div class="confirmacion-card">
         <div class="estado-icono">✅</div>
         <div class="estado-titulo estado-aprobado">¡Pago Aprobado!</div>
@@ -209,10 +237,10 @@
           <a href="contacto.html" class="btn-secundario" style="color:var(--negro)">Contactar soporte</a>
         </div>
       </div>`;
-  }
+    }
 
-  function renderizarRechazado(data) {
-    document.getElementById('contenido-confirmacion').innerHTML = `
+    function renderizarRechazado(data) {
+      document.getElementById('contenido-confirmacion').innerHTML = `
       <div class="confirmacion-card">
         <div class="estado-icono">❌</div>
         <div class="estado-titulo estado-rechazado">Pago Rechazado</div>
@@ -225,10 +253,10 @@
           <a href="contacto.html" class="btn-secundario" style="color:var(--negro)">Contactar soporte</a>
         </div>
       </div>`;
-  }
+    }
 
-  function renderizarAbandonado(data) {
-    document.getElementById('contenido-confirmacion').innerHTML = `
+    function renderizarAbandonado(data) {
+      document.getElementById('contenido-confirmacion').innerHTML = `
       <div class="confirmacion-card">
         <div class="estado-icono">↩️</div>
         <div class="estado-titulo estado-abandonado">Pago Cancelado</div>
@@ -240,10 +268,10 @@
           <a href="../index.html" class="btn-secundario" style="color:var(--negro)">Seguir comprando</a>
         </div>
       </div>`;
-  }
+    }
 
-  function renderizarEstado(tipo, emoji, titulo, desc) {
-    document.getElementById('contenido-confirmacion').innerHTML = `
+    function renderizarEstado(tipo, emoji, titulo, desc) {
+      document.getElementById('contenido-confirmacion').innerHTML = `
       <div class="confirmacion-card">
         <div class="estado-icono">${emoji}</div>
         <div class="estado-titulo">${titulo}</div>
@@ -252,9 +280,10 @@
           <a href="../index.html" class="btn-primario">Ir al inicio →</a>
         </div>
       </div>`;
-  }
+    }
 
-  procesarConfirmacion();
-</script>
+    procesarConfirmacion();
+  </script>
 </body>
+
 </html>
